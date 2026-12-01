@@ -244,13 +244,15 @@ class AdOpticaDm(BaseAdOpticaDm):
 
     def get_current_shape(self, how: str | None = None):
         """
-        Retrieve the last applied shape command.
+        Retrieve the last applied shape command, either in zonal or modal form.
 
         Parameters
         ----------
-        zonal : bool, optional
-            If True, returns the zonal command (actuator command), otherwise
-            returns the applied shape (default is False).
+        how : str, optional
+            Specifies the form of the shape to retrieve:
+            - "zonal": returns the actuator command.
+            - "modal": returns the applied shape in modal form.
+            - None: uses the current modal base to determine the form.
         """
         match how:
             case "zonal":
@@ -531,6 +533,12 @@ class AdOpticaDm(BaseAdOpticaDm):
                 self.set_shape(s) # Restore the original shape
 
             return tn
+
+    def stop_cmd_history(self):
+        """Stop the command history execution."""
+        if self._aoClient is not None:
+            self._aoClient.timeHistoryStop()
+        self._logger.info("Command history execution stopped.")
 
     def __repr__(self):
         return f"{self._name}(n_segments={self.n_segments}, n_acts_per_segment={self.n_acts_per_segment})"

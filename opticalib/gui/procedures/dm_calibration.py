@@ -243,8 +243,8 @@ class DeformableMirrorCalibrationWindow(ProcedureWindow):
                     f"{v['out']} = {v['flat']}.apply_flat_command("
                     + kwargs_code(v, "modes2flat", "modes2discard", "nframes")
                     + ")\n"
-                    f"imgstart = osu.load_fits(join(folders.FLAT_ROOT_FOLDER, {v['out']}, 'imgstart.fits'))\n"
-                    f"imgflat = osu.load_fits(join(folders.FLAT_ROOT_FOLDER, {v['out']}, 'imgflat.fits'))\n"
+                    f"imgstart = osu.load_fits(join(folders.FLAT_ROOT_FOLDER, {v['out']}, 'start_image.fits'))\n"
+                    f"imgflat = osu.load_fits(join(folders.FLAT_ROOT_FOLDER, {v['out']}, 'flat_image.fits'))\n"
                     "_gui.view(imgstart, 'Before flattening')\n"
                     "_gui.view(imgflat, 'After flattening')\n"
                     "print('Start RMS = ', imgstart.std(), ' nm')\n"

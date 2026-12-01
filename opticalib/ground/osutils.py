@@ -15,10 +15,13 @@ import time as _time
 import h5py as _h5py
 from numpy import uint8 as _uint8
 from astropy.io import fits as _fits
-from opticalib.core import _types as _ot
+from opticalib.core import (
+    _types as _ot,
+    fitsarray as _fa,
+    root as _fn,
+    exceptions as _oe
+)
 from numpy.ma import masked_array as _masked_array
-from opticalib.core import fitsarray as _fa
-from opticalib.core import root as _fn
 
 _OPTDATA = _fn.OPT_DATA_ROOT_FOLDER
 
@@ -100,7 +103,8 @@ def create_data_folder(
     basepath: str = _fn.OPD_IMAGES_ROOT_FOLDER, get_tn: bool = False
 ) -> str | list[str]:
     """
-    Creates a new data folder with a unique tracking number in the specified base path.
+    Creates a new data folder with a unique tracking number in the specified base
+    path.
 
     Parameters
     ----------
@@ -258,33 +262,38 @@ def get_file_list(
         if fold is None:
             raise ValueError("Either 'tn' or 'fold' must be provided")
         paths = [fold]
+
     else:
-        try:
-            found_paths = find_tracknum(tn, complete_path=True)
-        except Exception as exc:
-            raise FileNotFoundError(
-                f"Invalid Path: no data found for tn '{tn}'"
-            ) from exc
-
-        if isinstance(found_paths, str):
-            found_paths = [found_paths]
-
-        if not found_paths:
-            raise FileNotFoundError(f"Invalid Path: no data found for tn '{tn}'")
-
-        if fold is None:
-            paths = found_paths
-        else:
-            fold_name = _os.path.basename(_os.path.normpath(fold))
-            paths = [
-                path
-                for path in found_paths
-                if fold_name in _os.path.basename(_os.path.dirname(path))
-            ]
-            if not paths:
-                raise FileNotFoundError(
-                    f"Invalid Path: no data found for tn '{tn}' in folder '{fold}'"
+        if fold is not None:
+            fold_name = _os.path.normpath(fold)
+            if _os.path.isabs(fold_name) and not _os.path.exists(fold_name):
+                raise _oe.PathError(
+                    f"Invalid Path: could not find folder '{fold_name}'"
                 )
+            elif not _os.path.isabs(fold_name):
+                fold_name = _os.path.join(_OPTDATA, fold_name)
+                if not _os.path.exists(fold_name):
+                    raise _oe.PathError(
+                        f"Invalid Path: could not find fallback folder '{fold_name}'"
+                    )
+
+            paths = [_os.path.join(fold_name, tn)]
+
+        else:
+            try:
+                found_paths = find_tracknum(tn, complete_path=True)
+            except Exception as exc:
+                raise FileNotFoundError(
+                    f"Invalid Path: no data found for tn '{tn}'"
+                ) from exc
+
+            if isinstance(found_paths, str):
+                found_paths = [found_paths]
+
+            if not found_paths:
+                raise FileNotFoundError(f"Invalid Path: no data found for tn '{tn}'")
+            
+            paths = found_paths
 
     grouped_files = [_sorted_files(path) for path in paths]
 
