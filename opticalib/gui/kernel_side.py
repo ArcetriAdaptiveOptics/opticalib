@@ -52,8 +52,8 @@ BACKEND = "module://opticalib.gui.kernel_backend"
 _DATA_FOLDERS = [
     ("OPD images", "OPD_IMAGES_ROOT_FOLDER"),
     ("OPD series", "OPD_SERIES_ROOT_FOLDER"),
-    ("IF functions", "IFFUNCTIONS_ROOT_FOLDER"),
-    ("Interaction matrices", "INTMAT_ROOT_FOLDER"),
+    ("IFF folder", "IFFUNCTIONS_ROOT_FOLDER"),
+    ("IM folder", "INTMAT_ROOT_FOLDER"),
     ("Flattening", "FLAT_ROOT_FOLDER"),
     ("Modal bases", "MODALBASE_ROOT_FOLDER"),
     ("Alignment calibration", "ALIGN_CALIBRATION_ROOT_FOLDER"),

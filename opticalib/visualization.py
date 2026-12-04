@@ -15,6 +15,8 @@ customising the figure.
 
 import numpy as np
 from matplotlib import pyplot as plt
+from matplotlib.axes import Axes
+from typing import Optional
 from .core import _types as _ot
 from .ground import osutils as _osu, roi as _roi
 
@@ -93,6 +95,8 @@ def surfshow(
             Label for the z-axis. Default is "Z [ADU]" (if ``d3`` is True).
         - clabel: str, optional
             Label for the colorbar. Default is "meters".
+        - ax: matplotlib.axes.Axes, optional
+            Existing axes to draw into when ``d3`` is False.
 
     Returns
     -------
@@ -105,7 +109,8 @@ def surfshow(
     """
     if not d3:
         clab = kwargs.pop("clabel", "meters")
-        fig, ax, im = myimshow(image, cut=cut, **kwargs)
+        the_ax = kwargs.pop("ax", None)
+        fig, ax, im = myimshow(image, cut=cut, ax=the_ax, **kwargs)
         cbar = im.colorbar
         cbar.set_label(clab)
         return fig, ax, im
@@ -163,11 +168,12 @@ def cmdplot(cmd: _ot.ArrayLike, **kwargs: dict[str, _ot.Any]):
     ylabel = kwargs.pop("ylabel", "Amplitude")
     c = _osu.get_kwargs(("color", "c"), default="black", pop=True, kwargs=kwargs)
     linewidth = kwargs.pop("linewidth", 1)
+    ls = _osu.get_kwargs(("ls", "linestyle"), default="-o", pop=True, kwargs=kwargs)
     markersize = kwargs.pop("markersize", 5)
 
     fig, ax = plt.subplots()
     l = ax.plot(
-        cmd, "-o", linewidth=linewidth, markersize=markersize, color=c, **kwargs
+        cmd, ls, linewidth=linewidth, markersize=markersize, color=c, **kwargs
     )
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
@@ -181,6 +187,8 @@ def coordplot(
     coord: _ot.ArrayLike,
     annotate: bool = True,
     from_idx: int = 0,
+    *,
+    ax: Optional[Axes] = None,
     **kwargs: dict[str, _ot.Any],
 ):
     """
@@ -196,6 +204,8 @@ def coordplot(
         If True, annotate the points with their indices. Default is True.
     from_idx : int, optional
         The starting index for annotation. Default is 0.
+    ax : matplotlib.axes.Axes, optional
+        Existing axes to draw into. If omitted, create a new figure.
     **kwargs
         Additional keyword arguments to be passed to `scatter`, as well as some
         additions:
@@ -244,7 +254,10 @@ def coordplot(
         coord = coord.T
 
     Y, X = coord[0, :], coord[1, :]
-    fig, ax = plt.subplots()
+    if ax is None:
+        fig, ax = plt.subplots()
+    else:
+        fig = ax.get_figure()
     if annotate:
         for i, (x, y) in enumerate(zip(X, Y)):
             if i < from_idx:
@@ -266,7 +279,7 @@ def coordplot(
     ax.set_title(title)
     cb = None
     if use_colorbar:
-        cb = plt.colorbar(sc, ax=ax)
+        cb = fig.colorbar(sc, ax=ax)
         cb.set_label(clabel)
 
     return fig, ax, sc, cb
@@ -275,6 +288,8 @@ def coordplot(
 def myimshow(
     image: np.ndarray,
     cut: bool = False,
+    *,
+    ax: Optional[Axes] = None,
     **kwargs: dict[str, _ot.Any],
 ):
     """
@@ -288,6 +303,8 @@ def myimshow(
     ----------
     image : array-like
         2D array representing the image to be displayed.
+    ax : matplotlib.axes.Axes, optional
+        Existing axes to draw into. If omitted, create a new figure.
     **kwargs
         Additional keyword arguments to be passed to `imshow`, as well as some
         additions:
@@ -321,13 +338,16 @@ def myimshow(
     ylabel = kwargs.pop("ylabel", "Y [px]")
     axis = kwargs.pop("axis", "equal")
 
-    fig, ax = plt.subplots()
+    if ax is None:
+        fig, ax = plt.subplots()
+    else:
+        fig = ax.get_figure()
     im = ax.imshow(image, **kwargs)
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
     ax.set_title(title)
     ax.set_aspect(axis)
-    fig.colorbar(im, ax=ax, aspect=10)
+    fig.colorbar(im, ax=ax, aspect=12.5)
 
     return fig, ax, im
 

@@ -307,17 +307,20 @@ class DeformableMirrorCalibrationWindow(ProcedureWindow):
                 "Remove Zernike modes (e.g. piston, tip, tilt) from the "
                 "interaction matrix; the filtered matrix gets a new tracking number.",
                 [
-                    TnParam(
-                        "tn",
-                        "Interaction matrix tracking number",
-                        folder_attr="INTMAT_ROOT_FOLDER",
-                        state_key="intmat_tn",
-                    ),
+                    VarParam("flat", "Flattening object", "flat"),
                     ExprParam("zernikes", "Zernike modes", "[1, 2, 3]"),
-                    VarParam("out", "Store the tracking number in", "tn_filtered"),
+                    ChoiceParam(
+                        "mode",
+                        "Fitting mode",
+                        [
+                            ("global", "Global"),
+                            ("local", "Local"),
+                            ("full-aperture", "Full-aperture")
+                        ],
+                        default="global"
+                    ),
                 ],
-                lambda v: f"_, {v['out']} = ifp.remove_zernike_from_iff({v['tn']}, zern_modes={v['zernikes']}, save=True)",
-                outputs={"intmat_tn": "{out}"},
+                lambda v: f"{v['flat']}.filter_iff_cube(zern_modes={v['zernikes']}, mode={v['mode']})",
             ),
             Step(
                 "stack",
