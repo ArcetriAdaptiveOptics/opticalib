@@ -178,7 +178,7 @@ class TestWorkspace:
         assert set(info) == {"base", "config", "categories", "paths"}
         assert "IFFUNCTIONS_ROOT_FOLDER" in info["paths"]
         labels = [label for label, _ in info["categories"]]
-        assert "OPD images" in labels and "IF functions" in labels
+        assert "OPD images" in labels and "IFF folder" in labels
 
 
 class TestBridgeHelpers:
