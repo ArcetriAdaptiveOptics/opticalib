@@ -289,12 +289,10 @@ class ComputeReconstructor:
 
             try:
                 self._set_analysis_mask()
-                self._intMat = _np.array(
-                    [
-                        (self._intMatCube[:, :, i].data)[self._analysisMask == 0]
-                        for i in range(self._intMatCube.shape[2])
-                    ]
-                )
+
+                valid = ~_np.ma.getmaskarray(self._intMatCube).any(axis=-1)
+                self._intMat = self._intMatCube.data[valid].T
+
                 self._logger.info("SVD of Interaction Matrix")
                 im = _xp.asarray(self._intMat, dtype=_ot.compute_float())
                 U, S, Vt = _xp.linalg.svd(im, full_matrices=False)

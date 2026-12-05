@@ -132,22 +132,21 @@ def cube_master_mask(
     master_mask : numpy.ma.MaskedArray
         The master mask that combines all individual masks in the cube.
     """
+    masks = _np.ma.getmaskarray(cube)          # (npx, npx, n_img)
     match method:
         case "logor":
-            func = _np.logical_or.reduce
+            master_mask = masks.any(axis=-1)
         case "logand":
-            func = _np.logical_and.reduce
+            master_mask = masks.all(axis=-1)
         case "mean":
-            func = lambda masks: _np.mean(masks, axis=0) > mean_threshold
+            master_mask = masks.mean(axis=-1) > mean_threshold
         case _:
             raise ValueError(f"Unknown method: {method}")
 
-    master_mask = func([cube[:, :, i].mask for i in range(cube.shape[2])])
     if apply:
         cube.mask = _np.broadcast_to(master_mask[:, :, None], cube.shape)
         return cube
-    else:
-        return master_mask
+    return master_mask
 
 
 def remap_on_new_mask(
