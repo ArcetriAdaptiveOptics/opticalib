@@ -71,7 +71,8 @@ def compute_slave_cmd(
         )
 
     if method == "zero-force":
-        return _zero_force_slaving(sid, mid, dm.ff, command)
+        # zero-force: the masters are ALL non-slave actuators (border included)
+        return _zero_force_slaving(sid, _np.setdiff1d(_np.arange(dm.n_acts), sid), dm.ff, command)
     elif method == "minimum-rms":
         return _minimum_rms_slaving(sid, bid, mid, dm.ff, command)
 
@@ -215,6 +216,8 @@ def compute_slaved_mat(
     m = _xp.asarray(M)
 
     sid, bid, mid = _get_act_roles(dm)
+    if method == "zero-force":  # zero-force: the masters are ALL non-slave actuators (border included)
+        mid = _np.setdiff1d(_np.arange(dm.n_acts), sid)
 
     try:
         ffwd = _xp.asarray(dm.ff)

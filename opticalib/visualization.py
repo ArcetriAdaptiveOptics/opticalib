@@ -234,6 +234,7 @@ def coordplot(
     clabel = kwargs.pop("clabel", "intensity")
     c = _osu.get_kwargs(("color", "c"), default="black", pop=True, kwargs=kwargs)
     use_colorbar = False
+    figsize = kwargs.pop("figsize", (8, 6))
 
     if not isinstance(c, str) and c is not None:
         c = np.asarray(c)
@@ -255,7 +256,7 @@ def coordplot(
 
     Y, X = coord[0, :], coord[1, :]
     if ax is None:
-        fig, ax = plt.subplots()
+        fig, ax = plt.subplots(figsize=figsize)
     else:
         fig = ax.get_figure()
     if annotate:
