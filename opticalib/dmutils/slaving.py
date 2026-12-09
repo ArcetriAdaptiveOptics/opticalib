@@ -216,8 +216,9 @@ def compute_slaved_mat(
     m = _xp.asarray(M)
 
     sid, bid, mid = _get_act_roles(dm)
-    if method == "zero-force":  # zero-force: the masters are ALL non-slave actuators (border included)
-        mid = _np.setdiff1d(_np.arange(dm.n_acts), sid)
+    # Both methods express the slave commands as a function of ALL non-slave actuators
+    # (interior masters AND border), so the slaved matrix keeps one row per non-slave actuator
+    mid = _np.setdiff1d(_np.arange(dm.n_acts), sid)
 
     try:
         ffwd = _xp.asarray(dm.ff)
@@ -449,14 +450,17 @@ def _get_slaving_matrix(
     slave_ids : ArrayLike
         Indices of the slave actuators.
     masterIds : ArrayLike
-        Indices of the master actuators.
+        Indices of ALL the non-slave actuators (interior masters AND border
+        actuators). For minimum-RMS-force slaving this makes ``Q`` include the
+        border term, i.e. ``c_s = Q @ cmd[masterIds]`` with
+        ``Q = -(K_bs^T K_bs + K_ss^T K_ss)^-1 (K_bs^T K_b,m + K_ss^T K_s,m)``.
     border_ids : ArrayLike, optional
         Indices of the border actuators. Required for minimum-RMS-force slaving.
 
     Returns
     -------
     Q : MatrixLike
-        Slave-to-master matrix.
+        Slave-to-master matrix, of shape (n_slave, n_masterIds).
     """
     K = _get_decomposed_ffwd(slave_ids, masterIds, FF, border_ids, method=method)
 
@@ -509,7 +513,9 @@ def _get_decomposed_ffwd(
     K : dict[str, MatrixLike]
         Sub-matrix K_mm.
     """
-    K = _xp.asarray(ffwd)
+    # float64: minimum-rms inverts K_bs^T K_bs + K_ss^T K_ss, whose condition number is the square
+    # of K's one; with a float32 feed-forward matrix the slave commands lose up to a few % accuracy
+    K = _xp.asarray(ffwd, dtype=_np.float64)
 
     if method == "zero-force":
         nK = {

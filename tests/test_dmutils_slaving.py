@@ -355,3 +355,50 @@ class TestProjectIMIntoZonalIM:
         result = slaving.project_im_into_zonal_im(im, FFWD)
 
         np.testing.assert_allclose(result, im, atol=1e-10)
+
+
+class TestSlavingPhysics:
+    """Regression tests on what the slaving methods must achieve physically (F = ff @ cmd)."""
+
+    n_acts, slave_ids, border_ids = 12, [9, 10, 11], [6, 7, 8]
+
+    def _dm(self):
+        return _FakeDM(self.n_acts, slave_ids=list(self.slave_ids), border_ids=list(self.border_ids))
+
+    def test_zero_force_gives_zero_force_on_slaves_with_border(self):
+        """Zero-force must cancel the slave forces also when border actuators are defined."""
+        dm = self._dm()
+        cmd = np.random.default_rng(0).normal(size=self.n_acts)
+        out = slaving.compute_slave_cmd(dm, cmd, method="zero-force")
+        forces = dm.ff @ out
+        np.testing.assert_allclose(forces[self.slave_ids], 0.0, atol=1e-10)
+        nonslave = np.setdiff1d(np.arange(self.n_acts), self.slave_ids)
+        np.testing.assert_allclose(out[nonslave], cmd[nonslave])
+
+    def test_minimum_rms_minimises_slave_plus_border_force(self):
+        """Minimum-rms must give the least-squares minimum of ||F_b||^2 + ||F_s||^2 over c_s."""
+        dm = self._dm()
+        cmd = np.random.default_rng(1).normal(size=self.n_acts)
+        out = slaving.compute_slave_cmd(dm, cmd, method="minimum-rms")
+        rows = self.border_ids + self.slave_ids
+        c0 = cmd.copy(); c0[self.slave_ids] = 0.0
+        cs_ref = np.linalg.lstsq(dm.ff[np.ix_(rows, self.slave_ids)], -(dm.ff @ c0)[rows], rcond=None)[0]
+        np.testing.assert_allclose(out[self.slave_ids], cs_ref, atol=1e-10)
+
+    @pytest.mark.parametrize("method", ["zero-force", "minimum-rms"])
+    def test_matrix_path_matches_vector_path(self, method):
+        """compute_slaved_mat (on the identity) must reproduce compute_slave_cmd, border rows included."""
+        dm = self._dm()
+        nonslave = np.setdiff1d(np.arange(self.n_acts), self.slave_ids)
+        nM = slaving.compute_slaved_mat(dm, np.eye(self.n_acts), method=method)
+        assert nM.shape == (len(nonslave), self.n_acts)
+        cmd = np.random.default_rng(2).normal(size=self.n_acts)
+        np.testing.assert_allclose(nM.T @ cmd[nonslave], slaving.compute_slave_cmd(dm, cmd, method=method), atol=1e-10)
+
+    def test_feed_forward_decomposition_is_float64(self):
+        """The feed-forward sub-matrices are computed in float64 even if ff is float32."""
+        K = slaving._get_decomposed_ffwd(
+            np.array(self.slave_ids), np.arange(6), self._dm().ff.astype(np.float32),
+            np.array(self.border_ids), method="minimum-rms",
+        )
+        assert all(str(v.dtype) == "float64" for v in K.values())
