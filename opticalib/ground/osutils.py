@@ -568,6 +568,7 @@ def save_fits(
     data: _ot.ImageData | _ot.CubeData | _ot.MatrixLike | _ot.ArrayLike | _ot.Any,
     overwrite: bool = True,
     header: dict[str, _ot.Any] | _fits.Header = None,
+    append: dict[str, _ot.Any] = None
 ) -> None:
     """
     Saves a FITS file.
@@ -615,6 +616,10 @@ def save_fits(
             _fits.append(filepath, data.mask.astype(_uint8))
     else:
         _fits.writeto(filepath, data, header=header, overwrite=overwrite)
+    if append is not None:
+        header = header or {}
+        for name,data in append.items():
+            _fits.append(filepath, data, header=header.update({'NAME':name}))
 
 
 def update_fits_header(

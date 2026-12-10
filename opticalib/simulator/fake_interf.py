@@ -196,7 +196,7 @@ class Fake4DInterf:
             masked_ima = img
             if self._phase_wrap:
                 R = _roi.roi_generator(img)
-                for roi in R
+                for roi in R:
                     kk = _np.random.random_integers(-2, 2, 1)
                     phase_wrap = _np.ones(img.shape) * self._lambda * kk
                     masked_ima[roi == 0] += phase_wrap
