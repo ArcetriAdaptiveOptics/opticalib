@@ -198,10 +198,10 @@ class Fake4DInterf:
                 R = _roi.roi_generator(img)
                 for roi in R:
                     kk = _np.random.random_integers(-2, 2, 1)
-                    phase_wrap = _np.ones(img.shape) * self._lambda * kk
-                    masked_ima[roi == 0] += phase_wrap
+                    phase_wrap = _np.ma.ones_like(img) * self._lambda * kk
+                    masked_ima[roi == 0] += phase_wrap.compressed()
             imglist.append(masked_ima)
-        image = _np.ma.dstack(imglist).mean(axis=2)
+        image = _np.ma.dstack(imglist)
         image = _np.ma.mean(image, axis=2)
         fimage = _np.ma.masked_array(image, mask=self._dm._mask)
         if rebin > 1:

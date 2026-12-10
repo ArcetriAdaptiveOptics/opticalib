@@ -4,7 +4,8 @@ Data browser of CalpyGUI
 
 Browses the opticalib data tree: one node per data category (OPD images,
 IF functions, flattening, ...), then one node per tracking number (newest
-first), then the files of each tracking number.
+first), then the files of each tracking number.  Files directly in a
+category folder (e.g. the modal bases) are listed after its tracking numbers.
 
 The tree refreshes by itself when new tracking numbers appear (e.g. at the
 end of an acquisition).  Double-clicking a data file previews it in the
@@ -195,15 +196,22 @@ class DataBrowser(QWidget):
         self._tree.clear()
         t = theme()
         for label, path in self._categories:
-            all_tns = sorted(
-                (e.name for e in _list_dir(path) if e.is_dir()), reverse=True
-            )
+            entries = _list_dir(path)
+            all_tns = sorted((e.name for e in entries if e.is_dir()), reverse=True)
+            files = sorted((e for e in entries if e.is_file()), key=lambda e: e.name)
             tns = all_tns[:MAX_TNS]
             count = (
                 f"{len(all_tns)}"
                 if len(all_tns) <= MAX_TNS
                 else f"latest {MAX_TNS} of {len(all_tns)}"
             )
+            if files:
+                plural = "s" if len(files) != 1 else ""
+                count = (
+                    f"{count} · {len(files)} file{plural}"
+                    if all_tns
+                    else f"{len(files)} file{plural}"
+                )
             node = QTreeWidgetItem([f"{label}  ({count})"])
             node.setData(0, _ROLE, path)
             node.setToolTip(0, path)
@@ -220,6 +228,8 @@ class DataBrowser(QWidget):
                 node.addChild(child)
                 if child_path in expanded:
                     child.setExpanded(True)
+            for entry in files[:MAX_TNS]:
+                node.addChild(self._entry_item(entry))
             if path in expanded:
                 node.setExpanded(True)
         self._apply_filter()
@@ -228,23 +238,28 @@ class DataBrowser(QWidget):
         path = item.data(0, _ROLE)
         if item.parent() is None or item.childCount() or not path:
             return
-        t = theme()
         entries = sorted(_list_dir(path), key=lambda e: (not e.is_dir(), e.name))
         for entry in entries:
-            child = QTreeWidgetItem([entry.name])
-            child.setData(0, _ROLE, entry.path)
-            child.setToolTip(0, entry.path)
-            if entry.is_dir():
-                child.setIcon(0, t.icon("folder-outline", "text_muted"))
-            elif entry.name.lower().endswith(PREVIEW_EXTENSIONS):
-                child.setIcon(0, t.icon("image-outline", "accent"))
-            else:
-                child.setIcon(0, t.icon("file-outline", "text_muted"))
-            item.addChild(child)
+            item.addChild(self._entry_item(entry))
         if not entries:
             empty = QTreeWidgetItem(["(empty)"])
             empty.setFlags(Qt.ItemFlag.NoItemFlags)
             item.addChild(empty)
+
+    @staticmethod
+    def _entry_item(entry: os.DirEntry) -> QTreeWidgetItem:
+        """A tree item for a file or folder, with its icon."""
+        t = theme()
+        item = QTreeWidgetItem([entry.name])
+        item.setData(0, _ROLE, entry.path)
+        item.setToolTip(0, entry.path)
+        if entry.is_dir():
+            item.setIcon(0, t.icon("folder-outline", "text_muted"))
+        elif entry.name.lower().endswith(PREVIEW_EXTENSIONS):
+            item.setIcon(0, t.icon("image-outline", "accent"))
+        else:
+            item.setIcon(0, t.icon("file-outline", "text_muted"))
+        return item
 
     def _on_double_click(self, item: QTreeWidgetItem, column: int) -> None:
         path = item.data(0, _ROLE)
@@ -305,7 +320,10 @@ class DataBrowser(QWidget):
         ):
             item = item.parent()
         if item is not None and item.parent() is not None:
-            return item.text(0)
+            # A file directly in a category folder has no tracking number.
+            path = item.data(0, _ROLE)
+            if path and os.path.isdir(path):
+                return item.text(0)
         return ""
 
     def _on_theme(self) -> None:

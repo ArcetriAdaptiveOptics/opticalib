@@ -187,6 +187,37 @@ class TestDataBrowser:
         browser._filter.setText("0101")
         assert images.child(0).isHidden() and not images.child(1).isHidden()
 
+    def test_files_in_a_category_folder(self, qapp, tmp_path):
+        """E.g. the modal bases: files directly in the category folder."""
+        from qtpy.QtCore import Qt
+
+        from opticalib.gui.widgets.data_browser import DataBrowser
+
+        bases = tmp_path / "ModalBases"
+        bases.mkdir()
+        np.save(bases / "zernike.npy", np.zeros((3, 3)))
+        (bases / "hadamard.fits").write_bytes(b"")
+        browser = DataBrowser()
+        browser.set_folders({"base": str(tmp_path), "categories": [["Modal bases", str(bases)]]})
+        node = browser._tree.topLevelItem(0)
+        assert node.text(0) == "Modal bases  (2 files)"
+        names = [node.child(i).text(0) for i in range(node.childCount())]
+        assert names == ["hadamard.fits", "zernike.npy"]
+        npy = node.child(1)
+        assert npy.data(0, Qt.ItemDataRole.UserRole) == str(bases / "zernike.npy")
+        assert browser._tracking_number(npy) == ""
+        previews = []
+        browser.preview_requested.connect(previews.append)
+        browser._on_double_click(npy, 0)
+        assert previews == [str(bases / "zernike.npy")]
+        # Folders come first, then files.
+        (bases / "20260101_000000").mkdir()
+        browser.refresh()
+        node = browser._tree.topLevelItem(0)
+        assert node.text(0) == "Modal bases  (1 · 2 files)"
+        assert node.child(0).text(0) == "20260101_000000" and node.child(2).text(0) == "zernike.npy"
+        assert browser._tracking_number(node.child(0)) == "20260101_000000"
+
     def test_new_tracking_number_appears(self, qapp, qt_wait, data_tree):
         from opticalib.gui.widgets.data_browser import DataBrowser
 
