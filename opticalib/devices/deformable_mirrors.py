@@ -206,7 +206,7 @@ class AdOpticaDm(BaseAdOpticaDm):
         self._name = "AdOpticaDM"
         self._cmd_history = None
         super().__init__(tn)
-        self._last_cmd = self._get_current_shape()
+        self._last_cmd = self.get_current_shape()
 
     @property
     def m2c_is_zonal(self) -> bool:
@@ -696,7 +696,8 @@ class M4AU(AdOpticaDm):
             tracknum = m4au_config.get("tn", None)
         except KeyError:
             tracknum = tn
-
+        
+        self._logger = _SL(__class__)
         super().__init__(tn if tn is not None else tracknum)
         self._name = self._name.replace("DM", " M4AU")
         self._init_slaving_ids("M4AU")
