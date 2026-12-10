@@ -15,14 +15,14 @@ def make_modal_base(
 
     Parameters
     ----------
-    im : MatrixLike
-        The Interaction Matrix (nacts, npix).
-    rm : MatrixLike
-        The reconstruction matrix (npix, nacts).
     modes : int or list of int
         The number of modes to compute, or the list of mode indices to compute.
     pupil : MaskData
         The pupil mask where to define the modal base.
+    im : MatrixLike, optional
+        The Interaction Matrix (nacts, npix).
+    rm : MatrixLike, optional
+        The reconstruction matrix (npix, nacts).
     basis : str, optional
         The type of modal base to compute. Options are:
 

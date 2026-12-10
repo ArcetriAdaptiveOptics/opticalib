@@ -62,10 +62,8 @@ def compute_interaction_matrix(
     # Implementation of the function goes here
     if isinstance(iff_cube, str):
         iff_cube = _osu.load_cube_from_filelist(iff_cube, fold=_IFFOLD, key="mode_")
-    master_mask = pupil_mask if pupil_mask is not None else cube_master_mask(iff_cube)
-    im = _np.array(
-        [(iff_cube[:, :, i].data)[master_mask == 0] for i in range(iff_cube.shape[2])]
-    )
+    master_mask = pupil_mask if pupil_mask is not None else cube_master_mask(iff_cube, 'logor')
+    im = iff_cube.data[master_mask].T
     out = [im]
     if get_svd:
         im_gpu = _xp.asarray(im, dtype=_ot.compute_float())

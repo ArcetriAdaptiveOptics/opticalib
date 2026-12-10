@@ -4,6 +4,7 @@ from ..core import _types as _t
 from ..analyzer import mode_rebinner as rebinned
 from matplotlib.animation import FuncAnimation as _FuncAnimation
 from opticalib.ground.logger import SystemLogger as _SL
+from ..ground import roi as _roi
 
 _conf = {
     "width": 512,
@@ -29,6 +30,8 @@ class Fake4DInterf:
             Additional keyword arguments for live settings.
             Accepted keys:
 
+            phase_wrap : bool
+                If True, the phase is wrapped by integers of λ.
             full_frame : bool
                 If True, the interferometer operates in full frame mode.
             remove_zerns : list of int
@@ -54,6 +57,7 @@ class Fake4DInterf:
         self._fps = 10
         self._fW, self._fH = self._read_full_frame_size()
         self._dmzfitter = self._dm._zern
+        self._phase_wrap = kwargs.get("phase_wrap", True)
 
     def live(
         self,
@@ -189,13 +193,19 @@ class Fake4DInterf:
         imglist = []
         for _ in range(nframes):
             img = self._dm._shape
-            kk = _np.floor(_np.random.random(1) * 5 - 2)
-            masked_ima = img + _np.ones(img.shape) * self._lambda * kk
+            masked_ima = img
+            if self._phase_wrap:
+                R = _roi.roi_generator(img)
+                for roi in R
+                    kk = _np.random.random_integers(-2, 2, 1)
+                    phase_wrap = _np.ones(img.shape) * self._lambda * kk
+                    masked_ima[roi == 0] += phase_wrap
             imglist.append(masked_ima)
-        image = _np.ma.dstack(imglist)
-        image = _np.mean(image, axis=2)
-        masked_img = _np.ma.masked_array(image, mask=self._dm._mask)
-        fimage = rebinned(masked_img, rebin)
+        image = _np.ma.dstack(imglist).mean(axis=2)
+        image = _np.ma.mean(image, axis=2)
+        fimage = _np.ma.masked_array(image, mask=self._dm._mask)
+        if rebin > 1:
+            fimage = rebinned(fimage, rebin)
         if self.full_frame:
             fimage = self.into_full_frame(fimage)
         if self.shapesRemoved is not None:
