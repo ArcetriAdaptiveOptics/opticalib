@@ -449,8 +449,10 @@ The shared keys are:
       ``np.arange(0, 891, 1)``. This basis does not specify a safe command
       amplitude or force limit. It has only been exercised offline against
       public simulator data, not validated for an optical bench or telescope.
-      It uses the CC0 order-892 construction in
-      `Claude (2026) <https://hexagonmath.org/2611.00637v1>`_.
+      It uses the CC0 order-892 construction in the
+      `Hasani--Nellore--Ward Hexagon record (2026)
+      <https://hexagonmath.org/2611.00637v1>`_, which credits the construction
+      to Claude under human supervision.
     * ``mirror`` — mirror's own native modes, loaded from the class variable ``dm.mirror_modes``.  
       The corresponding FITS file must be present in ``<data_path>/ModalBases/<device_name>Mirror.fits`` 
       (if not loaded in some other way by the dm class itself, as it happens with the AdOpticaDP/M4AU).

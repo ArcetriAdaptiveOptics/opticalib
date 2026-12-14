@@ -1,9 +1,10 @@
 """A balanced order-892 Hadamard basis for offline calibration planning.
 
-The four seed strings are from Table A1 of Claude, *Hadamard matrices of
-orders 668, 716, 892, ...* (2026), hexagon:2611.00637v1. That preprint is
-released under CC0 1.0. Its order-892 Goethals--Seidel construction gives
-the exact signs below; this module does not discover a new Hadamard matrix.
+The four seed strings are from Table A1 of the Hexagon record contributed by
+Hasani, Nellore, and Ward, *Hadamard matrices of orders 668, 716, 892, ...*
+(2026), hexagon:2611.00637v1. The CC0 record credits the construction to
+Claude under human supervision. Its order-892 Goethals--Seidel construction
+gives the exact signs below; this module does not discover a new matrix.
 """
 
 import numpy as np
