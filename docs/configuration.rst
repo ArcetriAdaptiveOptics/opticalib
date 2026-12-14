@@ -442,7 +442,17 @@ The shared keys are:
     * ``zonal`` — identity matrix; each mode corresponds to a single
       actuator.
     * ``hadamard`` — Hadamard matrix :math:`H_{2^{10}}`, trimmed to
-      ``nacts`` rows.
+      ``nacts`` rows. Cropping generally destroys exact orthogonality.
+    * ``hadamard_892_balanced`` — optional exact order-892 Hadamard contrast
+      basis with 891 orthogonal, zero-sum binary commands. Only valid for a
+      single 892-actuator segment; set ``modeid`` to a subset of
+      ``np.arange(0, 891, 1)``. This basis does not specify a safe command
+      amplitude or force limit. It has only been exercised offline against
+      public simulator data, not validated for an optical bench or telescope.
+      It uses the CC0 order-892 construction in the
+      `Hasani--Nellore--Ward Hexagon record (2026)
+      <https://hexagonmath.org/2611.00637v1>`_, which credits the construction
+      to Claude under human supervision.
     * ``mirror`` — mirror's own native modes, loaded from the class variable ``dm.mirror_modes``.  
       The corresponding FITS file must be present in ``<data_path>/ModalBases/<device_name>Mirror.fits`` 
       (if not loaded in some other way by the dm class itself, as it happens with the AdOpticaDP/M4AU).

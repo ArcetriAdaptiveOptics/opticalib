@@ -391,9 +391,10 @@ class IFFCapturePreparation:
         ----------
         mbasename : str, optional
             Modal base name to be used. The default is None, which means
-            the default `mirror` modal base is used. The other options are 'zonal',
-            'hadamard' and a user-defined modal base, which must be a .fits file
-            in the IFFUNCTIONS_ROOT_FOLDER folder.
+            the default `mirror` modal base is used. Other options are 'zonal',
+            'hadamard', 'hadamard_892_balanced' (892 actuators only), and a
+            user-defined modal base, which must be a .fits file in the
+            IFFUNCTIONS_ROOT_FOLDER folder.
         """
         if (mbasename is None) or (mbasename == "mirror"):
             self.modalBaseId = mbasename
@@ -404,6 +405,15 @@ class IFFCapturePreparation:
         elif mbasename == "hadamard":
             self.modalBaseId = mbasename
             self._modalBase = self._create_hadamard_mat()
+        elif mbasename == "hadamard_892_balanced":
+            if self._NActs != 892:
+                raise ValueError(
+                    "hadamard_892_balanced requires exactly 892 actuators"
+                )
+            from ._hadamard892 import balanced_hadamard_892
+
+            self.modalBaseId = mbasename
+            self._modalBase = balanced_hadamard_892()
         elif mbasename == "mirror":
             self.modalBaseId = mbasename
             self._modalBase = self.mirror_modes
