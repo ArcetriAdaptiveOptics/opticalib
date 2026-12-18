@@ -511,7 +511,7 @@ class AdOpticaDm(BaseAdOpticaDm):
 
                     print(f"{tn} - {self._cmd_history.shape[-1]} images to go.")
 
-                s = self.get_shape() - self._bias_cmd # FIXME
+                s = self.get_shape() - self._bias_cmd  # FIXME
 
                 self._logger.info("Executing Command history")
 
@@ -530,7 +530,7 @@ class AdOpticaDm(BaseAdOpticaDm):
                         _sf(path, img)
 
                 self._logger.info("Command history execution completed")
-                self.set_shape(s) # Restore the original shape
+                self.set_shape(s)  # Restore the original shape
 
             return tn
 
@@ -696,7 +696,7 @@ class M4AU(AdOpticaDm):
             tracknum = m4au_config.get("tn", None)
         except KeyError:
             tracknum = tn
-        
+
         self._logger = _SL(__class__)
         super().__init__(tn if tn is not None else tracknum)
         self._name = self._name.replace("DM", " M4AU")

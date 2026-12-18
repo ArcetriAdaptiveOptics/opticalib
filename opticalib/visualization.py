@@ -172,9 +172,7 @@ def cmdplot(cmd: _ot.ArrayLike, **kwargs: dict[str, _ot.Any]):
     markersize = kwargs.pop("markersize", 5)
 
     fig, ax = plt.subplots()
-    l = ax.plot(
-        cmd, ls, linewidth=linewidth, markersize=markersize, color=c, **kwargs
-    )
+    l = ax.plot(cmd, ls, linewidth=linewidth, markersize=markersize, color=c, **kwargs)
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
     ax.set_title(title)

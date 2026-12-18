@@ -91,6 +91,7 @@ class Fake4DInterf:
             self.shapeRemoval(zernike2remove)
 
         cmap = kwargs.get("cmap", "turbo")
+        self._surf = kwargs.get("surface_view", self._surf)
 
         self._logger.info("Going Live!")
 

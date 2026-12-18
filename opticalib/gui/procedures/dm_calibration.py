@@ -315,9 +315,9 @@ class DeformableMirrorCalibrationWindow(ProcedureWindow):
                         [
                             ("global", "Global"),
                             ("local", "Local"),
-                            ("full-aperture", "Full-aperture")
+                            ("full-aperture", "Full-aperture"),
                         ],
-                        default="global"
+                        default="global",
                     ),
                 ],
                 lambda v: f"{v['flat']}.filter_iff_cube(zern_modes={v['zernikes']}, mode={v['mode']})",

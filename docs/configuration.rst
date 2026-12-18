@@ -326,8 +326,8 @@ Hardware-level DM parameters that govern timing and actuator grouping.
    INFLUENCE.FUNCTIONS:
      DM:
        nacts: 88
-       slaveIds: []
-       borderIds: []
+       slave_ids: []
+       border_ids: []
        timing: 1
        delay: 0.0
        triggeredMode:         # comment out or set to false to disable
@@ -337,14 +337,14 @@ Hardware-level DM parameters that govern timing and actuator grouping.
 ``nacts`` : *int*
     Number of actuators of the deformable mirror used for the acquisition.
 
-``slaveIds`` : *list of int*
+``slave_ids`` : *list of int*
     Indices of the slaved actuators, i.e. actuators that are not driven
-    independently but follow a master actuator via the slaving algorithm
+    independently but follow the other (master) actuators via the slaving algorithm
     (see :mod:`~opticalib.dmutils.slaving`).  Leave empty (``[]``) if
     the mirror has no slaved actuators.
 
-``borderIds`` : *list of int*
-    Indices of the border actuators — master actuators surrounding the
+``border_ids`` : *list of int*
+    Indices of the border actuators — non-slave actuators next to the
     slaved region.  Used only by the minimum-RMS slaving method.  Leave
     empty (``[]``) if not needed.
 

@@ -132,7 +132,7 @@ def cube_master_mask(
     master_mask : numpy.ma.MaskedArray
         The master mask that combines all individual masks in the cube.
     """
-    masks = _np.ma.getmaskarray(cube)          # (npx, npx, n_img)
+    masks = _np.ma.getmaskarray(cube)  # (npx, npx, n_img)
     match method:
         case "logor":
             master_mask = masks.any(axis=-1)

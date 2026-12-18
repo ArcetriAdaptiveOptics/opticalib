@@ -19,7 +19,7 @@ from opticalib.core import (
     _types as _ot,
     fitsarray as _fa,
     root as _fn,
-    exceptions as _oe
+    exceptions as _oe,
 )
 from numpy.ma import masked_array as _masked_array
 
@@ -292,7 +292,7 @@ def get_file_list(
 
             if not found_paths:
                 raise FileNotFoundError(f"Invalid Path: no data found for tn '{tn}'")
-            
+
             paths = found_paths
 
     grouped_files = [_sorted_files(path) for path in paths]
@@ -568,7 +568,7 @@ def save_fits(
     data: _ot.ImageData | _ot.CubeData | _ot.MatrixLike | _ot.ArrayLike | _ot.Any,
     overwrite: bool = True,
     header: dict[str, _ot.Any] | _fits.Header = None,
-    append: dict[str, _ot.Any] = None
+    append: dict[str, _ot.Any] = None,
 ) -> None:
     """
     Saves a FITS file.
@@ -618,8 +618,8 @@ def save_fits(
         _fits.writeto(filepath, data, header=header, overwrite=overwrite)
     if append is not None:
         header = header or {}
-        for name,data in append.items():
-            _fits.append(filepath, data, header=header.update({'NAME':name}))
+        for name, data in append.items():
+            _fits.append(filepath, data, header=header.update({"NAME": name}))
 
 
 def update_fits_header(

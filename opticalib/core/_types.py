@@ -52,6 +52,7 @@ if TYPE_CHECKING:
 #################################
 ## DATA TYPES AND TYPE ALIASES ##
 #################################
+
 #: A reconstructor object used to convert raw interferometer frames into
 #: phase maps, or ``None`` when no reconstruction is needed.
 Reconstructor: TypeAlias = Union["ComputeReconstructor", None]
@@ -114,6 +115,13 @@ CubeData = TypeVar("CubeData", bound=_CubeProtocol)
 #: An array (masked or not) that can be saved to and loaded from a FITS file,
 #: e.g. a :class:`~opticalib.core.fitsarray.FitsArray`.
 FitsData = TypeVar("FitsData", _FitsArrayProtocol, _FitsMaskedArrayProtocol)
+#: A 3-D cube array, just like `CubeData`, associated to influence functions of
+#: a deformable mirror, ion the shape of ``(ny, nx, n_frames)``.
+IffDataCube = TypeVar("IffDataCube", bound=_CubeProtocol)
+#: A 2-D matrix representing the influence functions of a deformable mirror.
+IMData = TypeVar("IMData", bound=_MatrixProtocol)
+#: A 2-D matrix representing the Reconstructor of a deformable mirror.
+RMData = TypeVar("RMData", bound=_MatrixProtocol)
 
 
 ####################################
@@ -392,6 +400,50 @@ class InstanceCheck:
         return InstanceCheck.is_image_like(obj, ndim=3)
 
     @staticmethod
+    def is_im_like(obj: Any) -> bool:
+        """
+        Check if the object is an influence function cube-like object.
+        Returns True if obj is a 3D cube ArrayLike object with a mask,
+        otherwise False.
+        """
+        if not InstanceCheck.is_matrix_like(obj):
+            return False
+
+        N, V_px = obj.shape
+
+        if not N < V_px:
+            return False
+
+        if not V_px >= 64**2 * 0.78424:
+            return False
+
+        return True
+
+    @staticmethod
+    def is_rm_like(obj: Any) -> bool:
+        """
+        Check if the object is a response matrix-like object.
+        Returns True if obj is a 2D matrix ArrayLike object with a mask,
+        otherwise False.
+        """
+        return InstanceCheck.is_im_like(obj.T)
+
+    @staticmethod
+    def is_number(obj: Any, class_name: str) -> bool:
+        """
+        Checks whether the passed objects conform to the ``Number`` type
+        (real number).
+        """
+        import numbers
+
+        if "Real" in class_name:
+            type = numbers.Real
+        else:
+            type = numbers.Number
+
+        return isinstance(obj, type)
+
+    @staticmethod
     def generic_check(obj: Any, class_name: str) -> bool:
         """
         Generic check for any object type.
@@ -408,21 +460,6 @@ class InstanceCheck:
         if class_name not in generic_class_map:
             raise ValueError(f"Class {class_name} not found in the current context.")
         return isinstance(obj, generic_class_map[class_name])
-
-    @staticmethod
-    def is_number(obj: Any, class_name: str) -> bool:
-        """
-        Checks whether the passed objects conform to the ``Number`` type
-        (real number).
-        """
-        import numbers
-
-        if "Real" in class_name:
-            type = numbers.Real
-        else:
-            type = numbers.Number
-
-        return isinstance(obj, type)
 
     @classmethod
     def isinstance_(cls, obj: Any, class_name: str) -> bool:
@@ -450,6 +487,9 @@ class InstanceCheck:
             "MaskData": cls.is_mask_like,
             "ImageData": cls.is_image_like,
             "CubeData": cls.is_cube_like,
+            "IffDataCube": cls.is_cube_like,
+            "IMData": cls.is_im_like,
+            "RMData": cls.is_rm_like,
             "InterferometerDevice": cls.generic_check,
             "CameraDevice": cls.generic_check,
             "DeformableMirrorDevice": cls.generic_check,

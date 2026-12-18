@@ -9,6 +9,7 @@ notebooks/
 **/*.ipynb
 labott.code-workspace
 typings/
+AI*/*
 
 # Type stubs generated
 typings/
