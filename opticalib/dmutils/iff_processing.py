@@ -143,14 +143,16 @@ def piston_process(
     tn: str | list[str],
     active_roi: int | list[int],
     reference_roi: int | list[int],
+    *,
     pist_algorithm: str = "zernike",
     tilt_detrend: bool = True,
     roinull: bool = True,
     unwrap_args: dict[str, _ot.Any] | None = None,
-    save: bool = False,
-    rebin: int = 1,
+    smart_unwrap: float = 0.,
     register: bool = False,
+    rebin: int = 1,
     trigger_roi: int | None = None,
+    save: bool = False,
 ) -> None:
     """
     Process the data for a given tracking number using a piston-based
@@ -164,13 +166,6 @@ def piston_process(
         The index or ID of the active ROI (the area being acted upon).
     reference_roi : int | list of int
         The index or ID of the reference ROI used for calculation.
-    register : bool, optional
-        Whether to perform registration on the data. Default is False.
-    save : bool, optional
-        If True, saves the processed results to the INTMatrices folder.
-        Default is False.
-    rebin : int, optional
-        The factor by which to rebin the images before saving. Default is 1.
     pist_algorithm : str, optional
         The algorithm used for piston calculation ('average' or 'zernike').
         Default is 'zernike'.
@@ -179,9 +174,31 @@ def piston_process(
     roinull : bool, optional
         If True, sets the pixels outside the active ROI to zero.
         Default is True.
+    unwrap_args : dict of str to any, optional
+        Additional arguments for the unwrapping process, such as 'expected_piston',
+        'wavelength', and 'period'. Default is None.
+    smart_unwrap : float, optional
+        If a value different from 0 is passed, enables smart unwrapping using the
+        passed value as the scaling factor for the amplitude for smart unwrapping.
+
+        Example:
+
+        ```python
+        smart_unwrap = 0.5
+        smart_unwrap_amplitude = ampVect[j] * 0.5
+        ```
+
+        Default is 0.
+    register : bool, optional
+        Whether to perform registration on the data. Default is False.
+    rebin : int, optional
+        The factor by which to rebin the images before saving. Default is 1.
     trigger_roi : int, optional
         The size of the square ROI used for the registration algorithm.
         Default is None.
+    save : bool, optional
+        If True, saves the processed results to the INTMatrices folder.
+        Default is False.
 
     Returns
     -------
@@ -220,8 +237,11 @@ def piston_process(
     img0 = _osu.read_phasemap(modesMat[0, 0])
     zfit = _zern.ZernikeFitter(img0)
 
-    for j in range(M):
+    for j in _tqdm(
+        range(M), desc="Processing...", total=M, unit="piston modes", ncols=97
+    ):
         runnimglist = []
+        suamp = ampVect[j] * smart_unwrap
 
         for i in range(1, T):
             img1 = _osu.read_phasemap(modesMat[j, i])
@@ -258,12 +278,16 @@ def piston_process(
             runnimglist.append(dimg0)
             img0 = img1
 
+        avgimg = _np.ma.average(runnimglist, axis=0)
+        avgimg += suamp
         iffimg = _ip.unwrap_image(
-            image=_np.ma.average(runnimglist, axis=0),
+            image=avgimg,
             expected_piston=exp_pist,
             wavelength=wvl,
             period=period,
-        ) / (ampVect[j] * (T - 1))
+        )
+        iffimg -= suamp
+        iffimg /= ampVect[j]*2
 
         img_name = _os.path.join(fold, f"mode_{int(modeList[j]):05d}.fits")
         header = {
@@ -271,6 +295,7 @@ def piston_process(
             "AMP": (float(ampVect[j]), "mode amplitude"),
             "TEMPLATE": (T, "push-pull length"),
             "UNWRAP": (True, "flag for unwrapped image"),
+            "SMART": (smart_unwrap, "flag for smart unwrap"),
         }
         _osu.save_fits(img_name, iffimg, overwrite=True, header=header)
 
@@ -715,7 +740,7 @@ def iff_redux(
             _schedule_mode(mode_idx)
 
         for mode_idx in _tqdm(
-            range(M), desc="Processing...", total=M, unit="modes", ncols=85
+            range(M), desc="Processing...", total=M, unit="modes", ncols=90
         ):
             _schedule_mode(mode_idx + prefetch + 1)
 
